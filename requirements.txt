@@ -1,0 +1,15 @@
+ccxt>=4.4,<5.0
+aiohttp>=3.9,<4.0
+pyyaml>=6.0,<7.0
+python-dotenv>=1.0,<2.0
+# DAG Evolution Settlement API
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.32,<1.0
+pydantic>=2.0,<3.0
+# EIP-712 signing (optional — HMAC fallback in dev)
+eth-account>=0.13,<1.0
+# On-chain settlement (BlockDAG via web3.py)
+web3>=7.0,<8.0
+# Testing
+pytest>=8.0
+pytest-asyncio>=0.24

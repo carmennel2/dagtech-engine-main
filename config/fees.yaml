@@ -1,0 +1,52 @@
+# Venue fee schedule for FeeBook.from_yaml_dict().
+# Values in decimal (0.001 = 10 bps = 0.1%).
+# IMPORTANT: the parser expects a top-level `venues:` key.
+#
+# Fee tiers assume new/base-tier account (no VIP discount).
+# Verify against your actual account on startup; bump when you hit a new tier.
+
+venues:
+
+  lbank:
+    taker: 0.001              # 10 bps — LBank spot base taker
+    maker: 0.001
+    bdag_withdrawal: 0        # BlockDAG native chain, user-paid gas
+    usdt_withdrawal: 1        # TRC20 cheapest
+    transfer_minutes: 5
+
+  bitmart:
+    taker: 0.0025             # 25 bps — Bitmart spot Level 0 taker
+    maker: 0.0025
+    bdag_withdrawal: 0
+    usdt_withdrawal: 1
+    transfer_minutes: 5
+
+  # --- Deferred venues (kept here for Phase B reference) ---
+
+  mexc:
+    taker: 0.0005             # 5 bps — MEXC VIP 0 with BNB/MX holding
+    maker: 0.0
+    bdag_withdrawal: 0
+    usdt_withdrawal: 1
+    transfer_minutes: 5
+
+  coinstore:
+    taker: 0.002              # 20 bps
+    maker: 0.002
+    bdag_withdrawal: 0
+    usdt_withdrawal: 1
+    transfer_minutes: 5
+
+  xt:
+    taker: 0.002              # 20 bps
+    maker: 0.002
+    bdag_withdrawal: 0
+    usdt_withdrawal: 1
+    transfer_minutes: 5
+
+  pionex:
+    taker: 0.0005             # 5 bps — lowest taker of any venue on our list
+    maker: 0.0005
+    bdag_withdrawal: 0
+    usdt_withdrawal: 1
+    transfer_minutes: 5

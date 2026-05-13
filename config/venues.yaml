@@ -1,0 +1,81 @@
+# bdag-arb venue configuration
+# Capital: configurable via PAPER_USDT_TOTAL / PAPER_BDAG_TOTAL env vars
+# Current cluster: bitmart + coinstore (2 venues)
+#
+# To enable a venue for LIVE trading:
+#   1. Set enabled: true
+#   2. Set execute: true (paper mode ignores this flag)
+#   3. Add API keys to .env
+#   4. Run paper mode first to validate
+
+venues:
+  lbank:
+    enabled: false
+    ccxt_id: lbank
+    symbol: BDAG/USDT
+    priority: 1
+    max_position_usd: 5500
+    execute: false
+    api_key_env: LBANK_API_KEY
+    api_secret_env: LBANK_API_SECRET
+    withdraw_permission_required: false
+    notes: "DISABLED: lbank delisted BDAG/USDT 2026-04-15. Re-enable after relisting confirmed."
+
+  bitmart:
+    enabled: true
+    ccxt_id: bitmart
+    symbol: BDAG/USDT
+    priority: 1
+    max_position_usd: 5500
+    execute: false
+    api_key_env: BITMART_API_KEY
+    api_secret_env: BITMART_API_SECRET
+    api_memo_env: BITMART_API_MEMO
+    withdraw_permission_required: false
+    notes: "Active. 24h vol ~$78k. Taker 25bp."
+
+  coinstore:
+    enabled: true
+    connector_type: rest
+    ccxt_id: coinstore
+    symbol: BDAG/USDT
+    priority: 1
+    max_position_usd: 5500
+    execute: false
+    api_key_env: COINSTORE_API_KEY
+    api_secret_env: COINSTORE_API_SECRET
+    notes: "Active. Custom REST connector. Taker 20bp. Persistently underpriced vs bitmart."
+
+  pionex:
+    enabled: false
+    connector_type: rest
+    ccxt_id: pionex
+    symbol: BDAG/USDT
+    priority: 3
+    max_position_usd: 5500
+    execute: false
+    api_key_env: PIONEX_API_KEY
+    api_secret_env: PIONEX_API_SECRET
+    notes: "DISABLED: price-decoupled from cluster (8-20% divergence). Possible different token contract. Re-enable only after manual deposit/withdraw fungibility test."
+
+  mexc:
+    enabled: false
+    ccxt_id: mexc
+    symbol: BDAG/USDT
+    priority: 99
+    max_position_usd: 0
+    execute: false
+    api_key_env: MEXC_API_KEY
+    api_secret_env: MEXC_API_SECRET
+    notes: "MEXC does not list BDAG/USDT as of 2026-04-15."
+
+  xt:
+    enabled: false
+    ccxt_id: xt
+    symbol: BDAG/USDT
+    priority: 99
+    max_position_usd: 0
+    execute: false
+    api_key_env: XT_API_KEY
+    api_secret_env: XT_API_SECRET
+    notes: "ccxt load_markets() fails. Investigate periodically."

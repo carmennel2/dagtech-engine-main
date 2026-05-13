@@ -1,0 +1,73 @@
+# Signal & execution thresholds.
+# MVP tier — $1,237 total capital ($1,000 USDT + ~1M BDAG @ $0.000237).
+# All bps values are basis points (1 bp = 0.01%).
+#
+# RECALIBRATED 2026-04-11 (Phase B) against 4-venue matrix:
+# lbank + bitmart + coinstore + pionex, live REST snapshots.
+#
+# Cross-venue arb matrix at $5 trade (gross / net after fees):
+#   coinstore → bitmart :  +221.5 bp gross → +176.5 bp NET  ✓ BEST
+#   coinstore → lbank   :  +178.9 bp gross → +148.9 bp NET  ✓
+#   pionex    → bitmart :   +84.0 bp gross →  +54.0 bp NET  ✓
+#   pionex    → lbank   :   +42.0 bp gross →  +27.0 bp NET  ✓
+#   lbank     → bitmart :   +20.9 bp gross →  -14.1 bp NET  ✗ (prior pair, unprofitable)
+#
+# Liquidity ceiling: top pair saturates ~$25 trade. Past $50 the bitmart
+# ask wall depletes and net flips negative. $10 trade hits full +176.5 bp.
+#
+# Strategy for paper gate: require positive NET edge. No more negative-EV
+# signals. Paper P&L should now accumulate POSITIVE.
+
+signal:
+  # Minimum NET edge (after fees + slippage). Positive only — we now have
+  # real edge across multiple venue pairs, so there's no excuse to accept
+  # losing trades. Floor at +20 bp lets pionex→lbank (27 bp) and better
+  # pairs through while filtering the lbank→bitmart noise (-14 bp).
+  min_net_edge_bps: 20
+
+  # Minimum GROSS edge. Top pairs clear 80-220 bp. Floor at 40 bp requires
+  # the signal to have meaningful room after fees+slippage, but is low
+  # enough to let pionex→bitmart (84 bp) through on down-spread moments.
+  min_gross_edge_bps: 40
+
+  # Staleness guard. Observed 2026-04-11: coinstore repriced upward during
+  # a scan window, and the engine fired signals against 2s-old tickers that
+  # had been rendered invalid. Tighter ceiling means fewer ghost fills.
+  # REST poll is 2s, this allows one missed refresh before signal is muted.
+  max_quote_age_ms: 2500
+  min_depth_bps: 80
+
+execution:
+  # SCALED TIER (2026-04-15): $15k USDT + 10M BDAG paper capital run.
+  # Top liquidity (coinstore→bitmart) clears full edge to ~$10; halves to
+  # +18bp at $25; goes negative past ~$50. We deliberately push per-leg to
+  # $100 so 24h P&L reflects the real liquidity surface at $15k AUM —
+  # some trades will lose to walls, that's the signal. min_net_edge_bps
+  # remains the floor so obviously-losing signals are still filtered.
+  max_trade_usd: 100
+
+  max_vol_fraction: 0.01
+  max_depth_fraction: 0.005
+  min_trade_usd: 1
+  fill_timeout_seconds: 5
+
+safety:
+  # Scaled to match $15k capital tier (2% max drawdown before halt).
+  daily_loss_circuit_usd: 300
+
+  # Restored to sane value now that we target positive-EV signals. If 5
+  # consecutive paper trades lose money something has broken in the
+  # slippage or fee model — halt and investigate.
+  consecutive_loss_limit: 5
+
+  divergence_circuit_bps: 2000
+  min_venues_online: 2
+  venue_blackout_seconds: 60
+
+paper_gate:
+  min_hours_running: 6
+  min_signals_accepted: 10
+  # With positive-EV signals the risk is upside-skewed: P&L should go up,
+  # not down. Keep a small loss tolerance to catch unexpected degradation.
+  max_pnl_loss_usd: 5
+  max_execution_errors: 3

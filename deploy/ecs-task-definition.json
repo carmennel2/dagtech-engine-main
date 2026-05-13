@@ -1,0 +1,101 @@
+{
+  "family": "dagtech-engine",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "1024",
+  "memory": "2048",
+  "executionRoleArn": "arn:aws:iam::role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::role/dagtechTaskRole",
+  "containerDefinitions": [
+    {
+      "name": "dagtech-unified",
+      "image": "${ECR_REPO}:latest",
+      "essential": true,
+      "command": ["python", "-u", "runtime/supervisor.py"],
+      "portMappings": [
+        {
+          "containerPort": 8080,
+          "protocol": "tcp"
+        }
+      ],
+      "mountPoints": [
+        {
+          "sourceVolume": "data",
+          "containerPath": "/app/data"
+        }
+      ],
+      "healthCheck": {
+        "command": ["CMD-SHELL", "curl -sf http://localhost:8080/api/v1/health || exit 1"],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 30
+      },
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/dagtech-engine",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "engine"
+        }
+      },
+      "secrets": [
+        {
+          "name": "DAGTECH_API_TOKEN",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1::secret:dagtech/api-token"
+        },
+        {
+          "name": "OPERATOR_PRIVATE_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1::secret:dagtech/operator-key"
+        },
+        {
+          "name": "EXCHANGE_CONFIGS",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1::secret:dagtech/exchange-configs"
+        }
+      ],
+      "environment": [
+        { "name": "DRY_RUN", "value": "true" },
+        { "name": "PYTHONPATH", "value": "/app/src" },
+        { "name": "PYTHONUNBUFFERED", "value": "1" },
+        { "name": "SCAN_INTERVAL", "value": "2.0" },
+        { "name": "ORDER_TIMEOUT", "value": "10.0" },
+        { "name": "MAX_CONCURRENT_TRADES", "value": "2" },
+        { "name": "MIN_SPREAD_PCT", "value": "0.15" },
+        { "name": "SLIPPAGE_BUFFER", "value": "0.10" },
+        { "name": "MIN_TRADE_USDT", "value": "10" },
+        { "name": "MAX_TRADE_USDT", "value": "2000" },
+        { "name": "MAX_SINGLE_TRADE", "value": "2000" },
+        { "name": "MAX_EXPOSURE", "value": "25000" },
+        { "name": "DAILY_LOSS_LIMIT", "value": "500" },
+        { "name": "MAX_DRAWDOWN_PCT", "value": "5.0" },
+        { "name": "VAULT_ADDRESS", "value": "0xe3ea19cC83138B15448E5074AdA5da98A5622dFa" },
+        { "name": "BLOCKDAG_RPC_URL", "value": "https://rpc.awakening.bdagscan.com/" },
+        { "name": "BLOCKDAG_CHAIN_ID", "value": "1043" },
+        { "name": "EPOCH_INTERVAL", "value": "43200" },
+        { "name": "DAGTECH_HOST", "value": "0.0.0.0" },
+        { "name": "DAGTECH_PORT", "value": "8080" },
+        { "name": "COPY_ENGINE_ENABLED", "value": "true" },
+        { "name": "COPY_SCAN_INTERVAL", "value": "5.0" },
+        { "name": "COPY_MAX_POSITION_USD", "value": "500" },
+        { "name": "COPY_MAX_LEADERS", "value": "5" },
+        { "name": "COPY_LEVERAGE_CAP", "value": "5" },
+        { "name": "AUTO_ENGINE_ENABLED", "value": "true" },
+        { "name": "AUTO_SCAN_INTERVAL", "value": "30.0" },
+        { "name": "AUTO_MAX_POSITIONS", "value": "5" },
+        { "name": "AUTO_POSITION_SIZE_USD", "value": "100" },
+        { "name": "AUTO_STOP_LOSS_PCT", "value": "2.0" },
+        { "name": "AUTO_TAKE_PROFIT_PCT", "value": "4.0" }
+      ]
+    }
+  ],
+  "volumes": [
+    {
+      "name": "data",
+      "efsVolumeConfiguration": {
+        "fileSystemId": "REPLACE_WITH_EFS_ID",
+        "rootDirectory": "/dagtech",
+        "transitEncryption": "ENABLED"
+      }
+    }
+  ]
+}

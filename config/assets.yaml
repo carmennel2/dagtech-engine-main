@@ -1,0 +1,26 @@
+# Asset universe. Add new base assets here to extend beyond BDAG.
+# The engine is symbol-neutral; this is where you tell it what to trade.
+
+assets:
+  BDAG:
+    symbol: BDAG/USDT
+    enabled: true
+    decimals: 8
+    min_order_usd: 50
+    notes: "Primary target. BlockDAG native token."
+
+  # Template for adding future assets (keep disabled until you're ready):
+  # SOL:
+  #   symbol: SOL/USDT
+  #   enabled: false
+  #   decimals: 4
+  #   min_order_usd: 100
+
+# Stablecoin arbitrage mode (Phase 7). Leave disabled.
+stablecoin_mode:
+  enabled: false
+  pairs:
+    - USDT/USDC
+    - DAI/USDT
+  min_edge_bps: 5           # stablecoins trade much tighter
+  max_trade_usd: 5000       # per-trade cap for stablecoin pairs
